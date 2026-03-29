@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0f0f0f">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="format-detection" content="telephone=yes">
+    <title>General Quarters | GQ Firearms</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+        html { height: 100%; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 16px; }
+        body { height: 100%; overflow: hidden; background: #0f0f0f; color: #ffffff; position: fixed; width: 100%; overscroll-behavior: none; user-select: none; }
+        input, textarea { user-select: text; -webkit-user-select: text; }
+        
+        :root {
+            --bg-primary: #0f0f0f; --bg-secondary: #1a1a1a; --bg-tertiary: #2a2a2a; --brass: #b5a642; --brass-light: #d4c574;
+            --text-primary: #ffffff; --text-secondary: rgba(255,255,255,0.7); --text-tertiary: rgba(255,255,255,0.5);
+            --accent: var(--brass); --danger: #ff453a; --success: #30d158; --warning: #ff9f0a;
+            --space-xs: 4px; --space-sm: 8px; --space-md: 16px; --space-lg: 24px; --space-xl: 32px;
+            --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 24px; --radius-full: 9999px;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.4); --shadow-md: 0 4px 16px rgba(0,0,0,0.5); --shadow-lg: 0 8px 32px rgba(0,0,0,0.6);
+            --safe-top: env(safe-area-inset-top); --safe-bottom: env(safe-area-inset-bottom);
+            --header-height: 56px; --nav-height: 64px;
+        }
+
+        /* INTRO ANIMATION */
+        .intro-screen { position: fixed; inset: 0; background: #000; z-index: 100000; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; transition: opacity 0.8s ease, transform 0.8s ease; }
+        .intro-screen.hidden { opacity: 0; transform: scale(1.1); pointer-events: none; }
+        .intro-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at center, #1a1a1a 0%, #000 100%); }
+        .particles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+        .particle { position: absolute; width: 2px; height: 2px; background: var(--brass); border-radius: 50%; opacity: 0; animation: particleFloat 3s ease-in-out infinite; }
+        @keyframes particleFloat { 0% { opacity: 0; transform: translateY(100vh); } 10% { opacity: 0.6; } 90% { opacity: 0.6; } 100% { opacity: 0; transform: translateY(-100vh); } }
+        
+        .logo-container { position: relative; width: 240px; height: 240px; display: flex; align-items: center; justify-content: center; animation: containerEnter 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; }
+        @keyframes containerEnter { to { opacity: 1; transform: scale(1); } }
+        
+        .logo-wrapper { width: 200px; height: 200px; border-radius: 50%; background: linear-gradient(135deg, var(--brass) 0%, #8b7355 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 60px rgba(181,166,66,0.4), 0 0 120px rgba(181,166,66,0.2); animation: logoPulse 2s ease-in-out infinite; }
+        @keyframes logoPulse { 0%, 100% { box-shadow: 0 0 60px rgba(181,166,66,0.4); } 50% { box-shadow: 0 0 100px rgba(181,166,66,0.6); } }
+        
+        .logo-placeholder { font-size: 100px; }
+        .intro-logo-img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+        
+        .text-reveal { text-align: center; margin-top: 30px; opacity: 0; animation: textEnter 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; animation-delay: 0.5s; }
+        @keyframes textEnter { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .company-name { font-family: Georgia, serif; font-size: 28px; font-weight: 700; color: var(--brass); letter-spacing: 4px; text-transform: uppercase; text-shadow: 0 0 20px rgba(181,166,66,0.5); }
+        .company-subtitle { font-size: 14px; color: var(--text-secondary); letter-spacing: 6px; margin-top: 8px; opacity: 0; animation: fadeIn 0.6s ease forwards; animation-delay: 1s; }
+        .scripture-ref { text-align: center; margin-top: 20px; opacity: 0; animation: fadeIn 0.6s ease forwards; animation-delay: 1.5s; }
+        .verse { display: block; font-size: 12px; color: var(--brass); font-weight: 600; letter-spacing: 2px; margin-bottom: 4px; }
+        .verse-text { font-size: 11px; color: var(--text-tertiary); font-style: italic; }
+        
+        .loading-container { position: absolute; bottom: 100px; width: 200px; opacity: 0; animation: fadeIn 0.6s ease forwards; animation-delay: 2s; }
+        .loading-bar { width: 100%; height: 3px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden; }
+        .loading-progress { height: 100%; width: 0%; background: linear-gradient(90deg, var(--brass), var(--brass-light)); animation: loadProgress 2s ease-out forwards; animation-delay: 2s; box-shadow: 0 0 10px var(--brass); }
+        @keyframes loadProgress { 0% { width: 0%; } 50% { width: 60%; } 100% { width: 100%; } }
+        .loading-text { text-align: center; font-size: 11px; color: var(--text-tertiary); margin-top: 8px; letter-spacing: 2px; }
+        
+        .skip-btn { position: absolute; bottom: 40px; right: 30px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: var(--text-secondary); padding: 8px 16px; border-radius: 20px; font-size: 12px; cursor: pointer; opacity: 0; animation: fadeIn 0.3s ease forwards; animation-delay: 3s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        /* MAIN APP */
+        #app { height: 100%; display: flex; flex-direction: column; background: var(--bg-primary); position: relative; overflow: hidden; }
+        .status-bar { height: var(--safe-top); background: var(--bg-secondary); }
+        .app-header { height: var(--header-height); background: rgba(26,26,26,0.95); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: space-between; padding: 0 var(--space-md); position: relative; z-index: 100; }
+        .header-left, .header-right { width: 40px; display: flex; align-items: center; justify-content: center; }
+        .header-title { flex: 1; text-align: center; font-size: 17px; font-weight: 600; letter-spacing: 0.5px; color: var(--text-primary); }
+        .header-btn { width: 32px; height: 32px; border-radius: var(--radius-full); background: transparent; border: none; color: var(--accent); font-size: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .header-btn:active { background: rgba(181,166,66,0.2); }
+        
+        .content-area { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--bg-primary); padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 100px); }
+        .content-area::-webkit-scrollbar { display: none; }
+        
+        .screen { display: none; animation: screenEnter 0.3s cubic-bezier(0.4, 0.0, 0.2, 1); min-height: 100%; }
+        .screen.active { display: block; }
+        @keyframes screenEnter { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+        
+        /* CARDS */
+        .card { background: var(--bg-secondary); border-radius: var(--radius-lg); margin: var(--space-md); overflow: hidden; box-shadow: var(--shadow-sm); border: 1px solid rgba(255,255,255,0.05); }
+        .card-header { padding: var(--space-md); border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .card-title { font-size: 20px; font-weight: 700; color: var(--text-primary); margin: 0; }
+        .card-subtitle { font-size: 15px; color: var(--text-secondary); margin-top: var(--space-xs); }
+        .card-content { padding: var(--space-md); }
+        
+        .hero-card { margin: var(--space-md); border-radius: var(--radius-xl); overflow: hidden; position: relative; height: 280px; background: linear-gradient(135deg, #2c1810 0%, #4a3728 100%); display: flex; flex-direction: column; justify-content: flex-end; }
+        .hero-content { padding: var(--space-lg); background: linear-gradient(transparent, rgba(0,0,0,0.9)); }
+        .hero-title { font-size: 32px; font-weight: 800; color: var(--brass-light); margin: 0 0 var(--space-xs) 0; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+        .hero-subtitle { font-size: 14px; color: var(--text-secondary); line-height: 1.4; margin-bottom: var(--space-sm); }
+        
+        .veteran-badge { display: inline-flex; align-items: center; gap: var(--space-xs); background: rgba(48,209,88,0.2); color: var(--success); padding: var(--space-xs) var(--space-md); border-radius: var(--radius-full); font-size: 12px; font-weight: 600; margin-right: var(--space-sm); }
+        .ffl-badge { display: inline-flex; align-items: center; gap: var(--space-xs); background: rgba(255,159,10,0.2); color: var(--warning); padding: var(--space-xs) var(--space-md); border-radius: var(--radius-full); font-size: 12px; font-weight: 600; }
+        
+        .bible-verse { font-style: italic; color: var(--accent); border-left: 3px solid var(--accent); padding-left: var(--space-md); margin: var(--space-md) 0; font-size: 14px; line-height: 1.6; }
+        
+        /* QUICK ACTIONS */
+        .quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-md); padding: var(--space-md); }
+        .quick-item { background: var(--bg-secondary); border-radius: var(--radius-lg); padding: var(--space-lg) var(--space-md); text-align: center; border: 1px solid rgba(255,255,255,0.05); transition: all 0.2s; cursor: pointer; }
+        .quick-item:active { transform: scale(0.95); background: var(--bg-tertiary); }
+        .quick-icon { width: 56px; height: 56px; border-radius: var(--radius-xl); background: linear-gradient(135deg, #4a3728 0%, #2c1810 100%); display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto var(--space-sm); border: 2px solid rgba(181,166,66,0.3); }
+        .quick-label { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+        
+        /* LISTS */
+        .list { background: var(--bg-secondary); border-radius: var(--radius-lg); margin: var(--space-md); overflow: hidden; }
+        .list-item { display: flex; align-items: center; padding: var(--space-md); border-bottom: 1px solid rgba(255,255,255,0.05); cursor: pointer; }
+        .list-item:last-child { border-bottom: none; }
+        .list-icon { width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--bg-tertiary); display: flex; align-items: center; justify-content: center; font-size: 20px; margin-right: var(--space-md); flex-shrink: 0; }
+        .list-content { flex: 1; }
+        .list-title { font-size: 16px; font-weight: 600; color: var(--text-primary); margin-bottom: 2px; }
+        .list-subtitle { font-size: 14px; color: var(--text-secondary); }
+        .list-chevron { color: var(--text-tertiary); font-size: 14px; margin-left: var(--space-sm); }
+        
+        .contact-btn { display: block; width: calc(100% - var(--space-lg)); margin: var(--space-md); padding: var(--space-md); background: transparent; border: 2px solid var(--accent); color: var(--accent); border-radius: var(--radius-md); font-size: 16px; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; }
+        .contact-btn:active { background: rgba(181,166,66,0.1); }
+        
+        /* BOTTOM NAV */
+        .bottom-nav { position: fixed; bottom: calc(var(--safe-bottom) + var(--space-md)); left: 50%; transform: translateX(-50%); background: rgba(30,30,30,0.98); backdrop-filter: blur(20px); border-radius: var(--radius-full); padding: var(--space-xs); display: flex; gap: var(--space-xs); box-shadow: var(--shadow-lg), 0 0 0 1px rgba(255,255,255,0.1); z-index: 1000; border: 1px solid rgba(181,166,66,0.2); }
+        .nav-item { min-width: 56px; height: 44px; border-radius: var(--radius-full); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; border: none; color: var(--text-tertiary); cursor: pointer; transition: all 0.3s; position: relative; padding: 0 var(--space-sm); }
+        .nav-item.active { background: rgba(181,166,66,0.15); color: var(--accent); }
+        .nav-icon { font-size: 22px; }
+        .nav-label { font-size: 10px; font-weight: 600; opacity: 0; position: absolute; bottom: 4px; }
+        .nav-item.active .nav-label { opacity: 1; }
+        
+        /* ADMIN TAB - HIDDEN BY DEFAULT */
+        .nav-item.admin-only { display: none; }
+        body.admin-mode .nav-item.admin-only { display: flex; }
+        
+        /* GALLERY */
+        .gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; padding: 2px; }
+        .gallery-item { aspect-ratio: 1; position: relative; overflow: hidden; background: var(--bg-secondary); cursor: pointer; }
+        .gallery-thumb { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 48px; background: var(--bg-tertiary); }
+        .gallery-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .gallery-overlay { position: absolute; inset: 0; background: linear-gradient(transparent 50%, rgba(0,0,0,0.8)); display: flex; align-items: flex-end; padding: var(--space-md); opacity: 0; transition: opacity 0.3s; }
+        .gallery-item:active .gallery-overlay { opacity: 1; }
+        .gallery-title { color: white; font-size: 14px; font-weight: 600; }
+        
+        /* ADMIN UPLOAD BUTTON - HIDDEN */
+        .admin-upload { display: none; padding: var(--space-md); text-align: center; }
+        body.admin-mode .admin-upload { display: block; }
+        .upload-btn { background: var(--accent); color: var(--bg-primary); padding: var(--space-md) var(--space-xl); border-radius: var(--radius-md); border: none; font-size: 16px; font-weight: 600; cursor: pointer; }
+        
+        /* SERVICES */
+        .service-card { margin: var(--space-md); background: var(--bg-secondary); border-radius: var(--radius-lg); overflow: hidden; border: 1px solid rgba(255,255,255,0.05); }
+        .service-image { height: 140px; background: linear-gradient(135deg, #2c1810 0%, #4a3728 100%); display: flex; align-items: center; justify-content: center; font-size: 56px; }
+        .service-content { padding: var(--space-md); }
+        .service-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--space-sm); }
+        .service-name { font-size: 18px; font-weight: 700; color: var(--text-primary); }
+        .service-price { font-size: 16px; font-weight: 700; color: var(--accent); }
+        .service-desc { font-size: 14px; color: var(--text-secondary); line-height: 1.4; margin-bottom: var(--space-md); }
+        .service-btn { width: 100%; padding: var(--space-md); background: var(--accent); color: var(--bg-primary); border: none; border-radius: var(--radius-md); font-size: 16px; font-weight: 700; cursor: pointer; }
+        .service-btn:active { opacity: 0.8; }
+        
+        /* ADMIN EDITOR - HIDDEN */
+        .admin-editor { display: none; background: var(--bg-secondary); margin: var(--space-md); padding: var(--space-md); border-radius: var(--radius-lg); border: 2px solid var(--accent); }
+        body.admin-mode .admin-editor { display: block; }
+        .editor-title { font-size: 18px; font-weight: 700; color: var(--accent); margin-bottom: var(--space-md); text-align: center; }
+        .form-group { margin-bottom: var(--space-md); }
+        .form-label { display: block; font-size: 14px; color: var(--text-secondary); margin-bottom: var(--space-xs); }
+        .form-input, .form-textarea { width: 100%; padding: var(--space-md); background: var(--bg-tertiary); border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius-md); color: var(--text-primary); font-size: 16px; }
+        .form-textarea { min-height: 80px; resize: vertical; }
+        .save-btn { width: 100%; padding: var(--space-md); background: var(--success); color: white; border: none; border-radius: var(--radius-md); font-size: 16px; font-weight: 700; cursor: pointer; margin-top: var(--space-md); }
+        
+        /* CHAT INTERFACE - HIDDEN FROM PUBLIC */
+        .chat-container { display: none; flex-direction: column; height: 100%; background: var(--bg-primary); }
+        body.admin-mode #screen-assistant .chat-container { display: flex; }
+        body:not(.admin-mode) #screen-assistant .public-chat-notice { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; padding: var(--space-xl); text-align: center; }
+        .public-chat-notice { display: none; }
+        .notice-icon { font-size: 64px; margin-bottom: var(--space-lg); opacity: 0.5; }
+        .notice-title { font-size: 24px; font-weight: 700; color: var(--text-primary); margin-bottom: var(--space-md); }
+        .notice-text { font-size: 16px; color: var(--text-secondary); line-height: 1.6; }
+        
+        .persona-bar { display: flex; gap: var(--space-sm); padding: var(--space-md); overflow-x: auto; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .persona-chip { flex-shrink: 0; display: flex; align-items: center; gap: var(--space-xs); padding: var(--space-sm) var(--space-md); background: var(--bg-tertiary); border-radius: var(--radius-full); border: 1px solid rgba(255,255,255,0.1); color: var(--text-secondary); font-size: 14px; font-weight: 500; cursor: pointer; }
+        .persona-chip.active { background: rgba(181,166,66,0.2); border-color: var(--accent); color: var(--accent); }
+        .chat-messages { flex: 1; overflow-y: auto; padding: var(--space-md); display: flex; flex-direction: column; gap: var(--space-md); }
+        .message { max-width: 85%; display: flex; flex-direction: column; gap: var(--space-xs); }
+        .message.user { align-self: flex-end; }
+        .message.assistant { align-self: flex-start; }
+        .message-bubble { padding: var(--space-md); border-radius: var(--radius-xl); font-size: 15px; line-height: 1.4; }
+        .message.user .message-bubble { background: var(--accent); color: var(--bg-primary); border-bottom-right-radius: var(--space-xs); font-weight: 500; }
+        .message.assistant .message-bubble { background: var(--bg-tertiary); color: var(--text-primary); border-bottom-left-radius: var(--space-xs); border: 1px solid rgba(255,255,255,0.1); }
+        .message-time { font-size: 11px; color: var(--text-tertiary); margin: 0 var(--space-sm); }
+        
+        .typing-indicator { display: flex; gap: 4px; padding: var(--space-md); background: var(--bg-tertiary); border-radius: var(--radius-xl); width: fit-content; margin-bottom: var(--space-md); }
+        .typing-indicator.hidden { display: none; }
+        .typing-dot { width: 8px; height: 8px; background: var(--text-tertiary); border-radius: 50%; animation: typingBounce 1.4s infinite; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typingBounce { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-10px); } }
+        
+        .chat-input-container { background: var(--bg-secondary); border-top: 1px solid rgba(255,255,255,0.1); padding: var(--space-md); padding-bottom: calc(var(--space-md) + var(--safe-bottom)); }
+        .input-wrapper { display: flex; align-items: center; gap: var(--space-sm); background: var(--bg-tertiary); border-radius: var(--radius-full); padding: var(--space-sm) var(--space-md); border: 1px solid rgba(255,255,255,0.1); }
+        .chat-input { flex: 1; background: transparent; border: none; color: var(--text-primary); font-size: 16px; padding: var(--space-sm); outline: none; }
+        .input-btn { width: 36px; height: 36px; border-radius: var(--radius-full); background: transparent; border: none; color: var(--accent); font-size: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .input-btn.send { background: var(--accent); color: var(--bg-primary); }
+        
+        /* API SETTINGS - HIDDEN */
+        .api-settings { display: none; background: var(--bg-tertiary); padding: var(--space-md); margin: var(--space-md); border-radius: var(--radius-md); border: 1px solid rgba(181,166,66,0.3); }
+        body.admin-mode .api-settings { display: block; }
+        .api-title { font-size: 14px; font-weight: 600; color: var(--accent); margin-bottom: var(--space-md); text-transform: uppercase; }
+        
+        /* ADMIN UNLOCK MODAL */
+        .unlock-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 100001; align-items: center; justify-content: center; flex-direction: column; }
+        .unlock-modal.active { display: flex; }
+        .unlock-title { font-size: 24px; font-weight: 700; color: var(--accent); margin-bottom: var(--space-lg); }
+        .pin-display { display: flex; gap: var(--space-md); margin-bottom: var(--space-lg); }
+        .pin-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--accent); background: transparent; }
+        .pin-dot.filled { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+        .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-md); }
+        .pin-btn { width: 70px; height: 70px; border-radius: 50%; background: var(--bg-tertiary); border: 1px solid rgba(255,255,255,0.1); color: var(--text-primary); font-size: 24px; font-weight: 600; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .pin-btn:active { background: var(--accent); color: var(--bg-primary); }
+        .pin-btn.wide { grid-column: span 2; width: auto; border-radius: var(--radius-md); }
+        .unlock-hint { margin-top: var(--space-lg); font-size: 12px; color: var(--text-tertiary); text-align: center; }
+        
+        /* TOAST */
+        .toast-container { position: fixed; top: calc(var(--safe-top) + 60px); left: var(--space-md); right: var(--space-md); z-index: 10000; pointer-events: none; }
+        .toast { background: var(--bg-secondary); border-radius: var(--radius-lg); padding: var(--space-md); margin-bottom: var(--space-sm); box-shadow: var(--shadow-lg); border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: var(--space-md); animation: toastIn 0.4s ease; }
+        @keyframes toastIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        .toast-title { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+        .toast-message { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+        
+        /* LIGHTBOX */
+        .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 10000; display: none; align-items: center; justify-content: center; }
+        .lightbox.active { display: flex; }
+        .lightbox-content { max-width: 90%; max-height: 80%; position: relative; }
+        .lightbox img { max-width: 100%; max-height: 80vh; border-radius: var(--radius-md); }
+        .lightbox-close { position: absolute; top: -40px; right: 0; color: white; font-size: 32px; background: none; border: none; cursor: pointer; }
+        .delete-image-btn { display: none; position: absolute; top: -40px; left: 0; background: var(--danger); color: white; border: none; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-md); cursor: pointer; }
+        body.admin-mode .delete-image-btn { display: block; }
+    </style>
+</head>
+<body>
+    <!-- INTRO SCREEN -->
+    <div id="intro" class="intro-screen">
+        <div class="intro-bg"></div>
+        <div class="particles" id="particles"></div>
+        
+        <div class="logo-container">
+            <div class="logo-wrapper">
+                <div class="logo-placeholder">⚔️</div>
+                <img src="" alt="" class="intro-logo-img" id="introLogo" style="display: none;">
+            </div>
+        </div>
+        
+        <div class="text-reveal">
+            <h1 class="company-name">GENERAL QUARTERS</h1>
+            <div class="company-subtitle">WEAPONRY, LLC</div>
+        </div>
+        
+        <div class="scripture-ref">
+            <span class="verse">Luke 11:21</span>
+            <span class="verse-text">"When a strong man, fully armed, guards his own house..."</span>
+        </div>
+        
+        <div class="loading-container">
+            <div class="loading-bar">
+                <div class="loading-progress"></div>
+            </div>
+            <div class="loading-text">Loading...</div>
+        </div>
+        
+        <button class="skip-btn" onclick="skipIntro()">Skip</button>
+    </div>
+
+    <!-- ADMIN UNLOCK MODAL -->
+    <div id="unlockModal" class="unlock-modal">
+        <div class="unlock-title">🔒 Admin Access</div>
+        <div class="pin-display">
+            <div class="pin-dot" id="pin1"></div>
+            <div class="pin-dot" id="pin2"></div>
+            <div class="pin-dot" id="pin3"></div>
+            <div class="pin-dot" id="pin4"></div>
+            <div class="pin-dot" id="pin5"></div>
+            <div class="pin-dot" id="pin6"></div>
+        </div>
+        <div class="pin-pad">
+            <button class="pin-btn" onclick="enterPin(1)">1</button>
+            <button class="pin-btn" onclick="enterPin(2)">2</button>
+            <button class="pin-btn" onclick="enterPin(3)">3</button>
+            <button class="pin-btn" onclick="enterPin(4)">4</button>
+            <button class="pin-btn" onclick="enterPin(5)">5</button>
+            <button class="pin-btn" onclick="enterPin(6)">6</button>
+            <button class="pin-btn" onclick="enterPin(7)">7</button>
+            <button class="pin-btn" onclick="enterPin(8)">8</button>
+            <button class="pin-btn" onclick="enterPin(9)">9</button>
+            <button class="pin-btn" onclick="clearPin()">⌫</button>
+            <button class="pin-btn" onclick="enterPin(0)">0</button>
+            <button class="pin-btn" onclick="cancelUnlock()">✕</button>
+        </div>
+        <div class="unlock-hint">Triple-tap header or shake device<br>Default PIN: 202588</div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="app">
+        <div class="status-bar"></div>
+        
+        <header class="app-header" id="header" onclick="handleHeaderTap()">
+            <div class="header-left">
+                <button class="header-btn" onclick="goBack()" id="backBtn" style="display: none;">‹</button>
+            </div>
+            <div class="header-title" id="headerTitle">GQ Firearms</div>
+            <div class="header-right">
+                <button class="header-btn" onclick="showToast('Info', document.body.classList.contains('admin-mode') ? 'Admin Mode Active' : 'Public Mode')">⋯</button>
+            </div>
+        </header>
+
+        <main class="content-area" id="content">
+            
+            <!-- HOME SCREEN -->
+            <section class="screen active" id="screen-home">
+                <div class="hero-card">
+                    <div class="hero-content">
+                        <h1 class="hero-title" id="bizName">General Quarters</h1>
+                        <p class="hero-subtitle" id="bizTagline">"The Christian Gunsmith"<br>Navy Veteran Owned • Thorndale, TX</p>
+                        <div>
+                            <span class="veteran-badge">🇺🇸 Navy Veteran</span>
+                            <span class="ffl-badge">🔰 FFL Type 07</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Editor for Hero - HIDDEN -->
+                <div class="admin-editor">
+                    <div class="editor-title">⚡ Edit Business Info</div>
+                    <div class="form-group">
+                        <label class="form-label">Business Name</label>
+                        <input type="text" class="form-input" id="editName" value="General Quarters">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Tagline</label>
+                        <input type="text" class="form-input" id="editTagline" value="The Christian Gunsmith">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Mission Statement</label>
+                        <textarea class="form-textarea" id="editMission">To honor God through honest work, care for our neighbors, and uphold the highest standards of safety, reliability, and service.</textarea>
+                    </div>
+                    <button class="save-btn" onclick="saveBusinessInfo()">💾 Save Changes</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-content" style="text-align: center;">
+                        <p style="font-size: 15px; color: var(--text-secondary); line-height: 1.6; font-style: italic;" id="missionStatement">
+                            "To honor God through honest work, care for our neighbors, and uphold the highest standards of safety, reliability, and service."
+                        </p>
+                        <div class="bible-verse">
+                            "Making you battle-ready in the world and in the Word"
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quick-grid">
+                    <div class="quick-item" onclick="navigateTo('assistant')">
+                        <div class="quick-icon">🤖</div>
+                        <div class="quick-label">Ask Tony (AI)</div>
+                    </div>
+                    <div class="quick-item" onclick="navigateTo('services')">
+                        <div class="quick-icon">🔧</div>
+                        <div class="quick-label">Services</div>
+                    </div>
+                    <div class="quick-item" onclick="navigateTo('gallery')">
+                        <div class="quick-icon">🖼️</div>
+                        <div class="quick-label">Gallery</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">📞 Contact Us</h2>
+                    </div>
+                    <div class="card-content" style="padding: 0;">
+                        <div class="list-item" onclick="callPhone('512-446-6281')">
+                            <div class="list-icon" style="background: rgba(48,209,88,0.2);">📱</div>
+                            <div class="list-content">
+                                <div class="list-title">Tony Trevino (Gunsmith)</div>
+                                <div class="list-subtitle" id="phoneTony">512-446-6281</div>
+                            </div>
+                            <div class="list-chevron">›</div>
+                        </div>
+                        <div class="list-item" onclick="callPhone('714-917-9142')">
+                            <div class="list-icon" style="background: rgba(255,159,10,0.2);">🛒</div>
+                            <div class="list-content">
+                                <div class="list-title">Jonathan Sterling (Sales)</div>
+                                <div class="list-subtitle" id="phoneJonathan">714-917-9142</div>
+                            </div>
+                            <div class="list-chevron">›</div>
+                        </div>
+                        <div class="list-item" onclick="window.open('https://www.gqfirearms.com/', '_blank')">
+                            <div class="list-icon" style="background: rgba(181,166,66,0.2);">🌐</div>
+                            <div class="list-content">
+                                <div class="list-title">Website</div>
+                                <div class="list-subtitle">www.gqfirearms.com</div>
+                            </div>
+                            <div class="list-chevron">›</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">📍 Visit Our Shop</h2>
+                    </div>
+                    <div class="card-content" style="padding: 0;">
+                        <div class="list-item">
+                            <div class="list-icon">📍</div>
+                            <div class="list-content">
+                                <div class="list-title">Address</div>
+                                <div class="list-subtitle" id="bizAddress">490 Griffith Lane<br>Thorndale, TX 76577</div>
+                            </div>
+                        </div>
+                        <div class="list-item">
+                            <div class="list-icon">🕐</div>
+                            <div class="list-content">
+                                <div class="list-title">Hours</div>
+                                <div class="list-subtitle" id="bizHours">Mon-Fri: 10:00 AM – 4:00 PM<br>Saturday: By Appointment</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <a href="tel:512-446-6281" class="contact-btn">📞 Call Now to Book</a>
+            </section>
+
+            <!-- GALLERY SCREEN -->
+            <section class="screen" id="screen-gallery">
+                <!-- Admin Upload - Hidden -->
+                <div class="admin-upload">
+                    <input type="file" id="imageUpload" accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
+                    <button class="upload-btn" onclick="document.getElementById('imageUpload').click()">📷 Upload New Image</button>
+                </div>
+
+                <div class="gallery-grid" id="galleryGrid">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+
+            <!-- ASSISTANT SCREEN -->
+            <section class="screen" id="screen-assistant">
+                <!-- Public Notice (shown when not admin) -->
+                <div class="public-chat-notice">
+                    <div class="notice-icon">🔒</div>
+                    <div class="notice-title">AI Assistant</div>
+                    <div class="notice-text">
+                        Our AI assistant is available for administrators only.<br><br>
+                        Customers can call or text Tony directly at:<br>
+                        <strong style="color: var(--accent);">512-446-6281</strong>
+                    </div>
+                </div>
+
+                <!-- Admin Chat (hidden from public) -->
+                <div class="chat-container">
+                    <div class="persona-bar">
+                        <div class="persona-chip active" onclick="setPersona(this, 'tony')">🔧 Tony</div>
+                        <div class="persona-chip" onclick="setPersona(this, 'tactical')">🎯 Tactical</div>
+                        <div class="persona-chip" onclick="setPersona(this, 'biblical')">✝️ Scripture</div>
+                        <div class="persona-chip" onclick="setPersona(this, 'sales')">🛒 Sales</div>
+                    </div>
+
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message assistant">
+                            <div class="message-bubble">Howdy! I'm Tony Trevino, "The Christian Gunsmith." I'm a Navy veteran serving Central Texas with integrity and faith. How can I help you today?</div>
+                            <div class="message-time">Tony • Just now</div>
+                        </div>
+                    </div>
+
+                    <div class="typing-indicator hidden" id="typingIndicator">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+
+                    <div class="chat-input-container">
+                        <div class="input-wrapper">
+                            <button class="input-btn">📎</button>
+                            <input type="text" class="chat-input" id="chatInput" placeholder="Ask Tony about firearms..." onkeypress="handleChatKey(event)">
+                            <button class="input-btn send" onclick="sendChatMessage()">➤</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin API Settings - Hidden -->
+                <div class="api-settings">
+                    <div class="api-title">⚙️ AI Configuration</div>
+                    <div class="form-group">
+                        <label class="form-label">OpenRouter API Key</label>
+                        <input type="password" class="form-input" id="apiKey" placeholder="sk-or-..." onchange="saveApiKey()">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Model</label>
+                        <select class="form-input" id="aiModel">
+                            <option value="anthropic/claude-3.5-sonnet">Claude 3.5 Sonnet</option>
+                            <option value="openai/gpt-4o">GPT-4o</option>
+                            <option value="meta-llama/llama-3.1-70b">Llama 3.1 70B</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SERVICES SCREEN -->
+            <section class="screen" id="screen-services">
+                <!-- Admin Service Editor - Hidden -->
+                <div class="admin-editor">
+                    <div class="editor-title">⚡ Edit Services</div>
+                    <div id="serviceEditorList">
+                        <!-- Populated by JS -->
+                    </div>
+                    <button class="save-btn" onclick="addNewService()">➕ Add New Service</button>
+                </div>
+
+                <div id="servicesList">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+
+            <!-- SETTINGS SCREEN - ADMIN ONLY -->
+            <section class="screen" id="screen-settings">
+                <div style="text-align: center; padding: var(--space-xl); color: var(--text-tertiary);">
+                    <div style="font-size: 48px; margin-bottom: var(--space-md);">⚙️</div>
+                    <div style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: var(--space-sm);">Admin Settings</div>
+                    <p>This section is only available in admin mode.</p>
+                    <button class="contact-btn" onclick="attemptUnlock()" style="margin-top: var(--space-xl);">🔓 Unlock Admin Mode</button>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- BOTTOM NAV -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" onclick="navigateTo('home')" data-screen="home">
+                <span class="nav-icon">🏠</span>
+                <span class="nav-label">Home</span>
+            </button>
+            <button class="nav-item" onclick="navigateTo('gallery')" data-screen="gallery">
+                <span class="nav-icon">🖼️</span>
+                <span class="nav-label">Gallery</span>
+            </button>
+            <button class="nav-item" onclick="navigateTo('assistant')" data-screen="assistant">
+                <span class="nav-icon">🤖</span>
+                <span class="nav-label">AI</span>
+            </button>
+            <button class="nav-item" onclick="navigateTo('services')" data-screen="services">
+                <span class="nav-icon">🔧</span>
+                <span class="nav-label">Services</span>
+            </button>
+            <button class="nav-item admin-only" onclick="navigateTo('settings')" data-screen="settings">
+                <span class="nav-icon">⚙️</span>
+                <span class="nav-label">Admin</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- LIGHTBOX -->
+    <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+        <button class="lightbox-close">×</button>
+        <button class="delete-image-btn" onclick="deleteCurrentImage(event)">🗑️ Delete</button>
+        <div class="lightbox-content">
+            <img src="" alt="" id="lightboxImg">
+        </div>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // ==========================================
+        // CONFIGURATION & STATE
+        // ==========================================
+        const CONFIG = {
+            ADMIN_PIN: '202588',
+            MAX_PIN_ATTEMPTS: 3,
+            LOCKOUT_TIME: 5 * 60 * 1000, // 5 minutes
+            DEFAULT_MODEL: 'anthropic/claude-3.5-sonnet'
+        };
+
+        const state = {
+            currentScreen: 'home',
+            previousScreen: null,
+            isAdmin: false,
+            pinAttempts: 0,
+            lockedUntil: null,
+            currentPersona: 'tony',
+            apiKey: localStorage.getItem('gq_api_key') || '',
+            galleryImages: JSON.parse(localStorage.getItem('gq_gallery') || '[]'),
+            services: JSON.parse(localStorage.getItem('gq_services') || JSON.stringify([
+                { id: 1, name: 'Deep Cleaning & Maintenance', price: '$45+', desc: 'Complete disassembly, ultrasonic cleaning, lubrication', icon: '🧹' },
+                { id: 2, name: 'Optics Installation', price: '$35+', desc: 'Mounting, zeroing, bore sighting', icon: '🎯' },
+                { id: 3, name: 'Trigger Work', price: '$85+', desc: 'Polish, springs, safety check', icon: '⚡' },
+                { id: 4, name: 'Accuracy Tuning', price: '$65+', desc: 'Precision adjustments, testing', icon: '🎯' },
+                { id: 5, name: 'FFL Transfer', price: '$25+', desc: 'Per firearm + background check', icon: '📋' },
+                { id: 6, name: 'Private Party Transfer', price: '$10', desc: 'PPT between individuals', icon: '🤝' }
+            ])),
+            businessInfo: JSON.parse(localStorage.getItem('gq_business') || JSON.stringify({
+                name: 'General Quarters',
+                tagline: 'The Christian Gunsmith',
+                mission: 'To honor God through honest work, care for our neighbors, and uphold the highest standards of safety, reliability, and service.',
+                phoneTony: '512-446-6281',
+                phoneJonathan: '714-917-9142',
+                address: '490 Griffith Lane<br>Thorndale, TX 76577',
+                hours: 'Mon-Fri: 10:00 AM – 4:00 PM<br>Saturday: By Appointment'
+            })),
+            tapCount: 0,
+            lastTapTime: 0,
+            shakeCount: 0,
+            lastShake: 0
+        };
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            initGallery();
+            initServices();
+            initBusinessInfo();
+            
+            // Check for saved admin session
+            const adminSession = localStorage.getItem('gq_admin_session');
+            if (adminSession && new Date(adminSession) > new Date()) {
+                enableAdminMode();
+            }
+            
+            // Auto-hide intro
+            setTimeout(() => {
+                skipIntro();
+            }, 5000);
+            
+            // Setup shake detection
+            if (window.DeviceMotionEvent) {
+                window.addEventListener('devicemotion', detectShake);
+            }
+        });
+
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 30; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.animationDelay = Math.random() * 3 + 's';
+                p.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                container.appendChild(p);
+            }
+        }
+
+        function skipIntro() {
+            const intro = document.getElementById('intro');
+            intro.classList.add('hidden');
+            setTimeout(() => intro.remove(), 800);
+        }
+
+        // ==========================================
+        // ADMIN UNLOCK SYSTEM
+        // ==========================================
+        let currentPin = '';
+
+        function handleHeaderTap() {
+            const now = Date.now();
+            if (now - state.lastTapTime < 300) {
+                state.tapCount++;
+                if (state.tapCount >= 3) {
+                    state.tapCount = 0;
+                    attemptUnlock();
+                }
+            } else {
+                state.tapCount = 1;
+            }
+            state.lastTapTime = now;
+        }
+
+        function detectShake(e) {
+            const acc = e.accelerationIncludingGravity;
+            const magnitude = Math.sqrt(acc.x**2 + acc.y**2 + acc.z**2);
+            
+            if (magnitude > 25) {
+                const now = Date.now();
+                if (now - state.lastShake > 500) {
+                    state.shakeCount++;
+                    state.lastShake = now;
+                    if (state.shakeCount >= 3) {
+                        state.shakeCount = 0;
+                        attemptUnlock();
+                    }
+                }
+            }
+        }
+
+        function attemptUnlock() {
+            if (state.lockedUntil && new Date() < new Date(state.lockedUntil)) {
+                const mins = Math.ceil((state.lockedUntil - Date.now()) / 60000);
+                showToast('🔒 Locked', `Try again in ${mins} minutes`);
+                return;
+            }
+            
+            document.getElementById('unlockModal').classList.add('active');
+            currentPin = '';
+            updatePinDisplay();
+        }
+
+        function enterPin(num) {
+            if (currentPin.length < 6) {
+                currentPin += num;
+                updatePinDisplay();
+                
+                if (currentPin.length === 6) {
+                    validatePin();
+                }
+            }
+        }
+
+        function clearPin() {
+            currentPin = currentPin.slice(0, -1);
+            updatePinDisplay();
+        }
+
+        function cancelUnlock() {
+            document.getElementById('unlockModal').classList.remove('active');
+            currentPin = '';
+        }
+
+        function updatePinDisplay() {
+            for (let i = 1; i <= 6; i++) {
+                document.getElementById(`pin${i}`).classList.toggle('filled', i <= currentPin.length);
+            }
+        }
+
+        function validatePin() {
+            if (currentPin === CONFIG.ADMIN_PIN) {
+                enableAdminMode();
+                cancelUnlock();
+                showToast('✅ Success', 'Admin mode activated');
+                state.pinAttempts = 0;
+            } else {
+                state.pinAttempts++;
+                currentPin = '';
+                updatePinDisplay();
+                
+                if (state.pinAttempts >= CONFIG.MAX_PIN_ATTEMPTS) {
+                    state.lockedUntil = Date.now() + CONFIG.LOCKOUT_TIME;
+                    localStorage.setItem('gq_lockout', state.lockedUntil);
+                    cancelUnlock();
+                    showToast('🔒 Locked', 'Too many attempts. Try again in 5 minutes.');
+                } else {
+                    showToast('❌ Error', `Incorrect PIN. ${CONFIG.MAX_PIN_ATTEMPTS - state.pinAttempts} attempts remaining`);
+                }
+            }
+        }
+
+        function enableAdminMode() {
+            state.isAdmin = true;
+            document.body.classList.add('admin-mode');
+            localStorage.setItem('gq_admin_session', new Date(Date.now() + 24*60*60*1000).toISOString()); // 24 hours
+            
+            // Show settings tab
+            document.querySelector('[data-screen="settings"]').classList.add('admin-only');
+        }
+
+        // ==========================================
+        // NAVIGATION
+        // ==========================================
+        function navigateTo(screen) {
+            state.previousScreen = state.currentScreen;
+            state.currentScreen = screen;
+
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(`screen-${screen}`).classList.add('active');
+
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.querySelector(`[data-screen="${screen}"]`)?.classList.add('active');
+
+            const titles = {
+                home: 'GQ Firearms',
+                gallery: 'Gallery',
+                assistant: state.isAdmin ? 'Ask Tony (AI)' : 'AI Assistant',
+                services: 'Services',
+                settings: 'Admin Settings'
+            };
+            
+            document.getElementById('headerTitle').textContent = titles[screen] || 'GQ Firearms';
+            document.getElementById('backBtn').style.display = screen === 'home' ? 'none' : 'inline-flex';
+
+            if (screen === 'services' && state.isAdmin) {
+                renderServiceEditor();
+            }
+        }
+
+        function goBack() {
+            if (state.previousScreen) navigateTo(state.previousScreen);
+        }
+
+        // ==========================================
+        // GALLERY SYSTEM
+        // ==========================================
+        function initGallery() {
+            if (state.galleryImages.length === 0) {
+                // Default placeholder images
+                state.galleryImages = [
+                    { id: 1, emoji: '🏪', title: 'GQ Showroom', type: 'emoji' },
+                    { id: 2, emoji: '🔧', title: 'Gunsmithing', type: 'emoji' },
+                    { id: 3, emoji: '🔫', title: 'Custom Builds', type: 'emoji' },
+                    { id: 4, emoji: '🎯', title: 'Optics Install', type: 'emoji' },
+                    { id: 5, emoji: '🛡️', title: 'Personal Protection', type: 'emoji' },
+                    { id: 6, emoji: '📋', title: 'FFL Services', type: 'emoji' }
+                ];
+                saveGallery();
+            }
+            renderGallery();
+        }
+
+        function renderGallery() {
+            const grid = document.getElementById('galleryGrid');
+            grid.innerHTML = state.galleryImages.map((img, index) => `
+                <div class="gallery-item" onclick="openLightbox(${index})">
+                    <div class="gallery-thumb">
+                        ${img.type === 'emoji' ? img.emoji : `<img src="${img.data}" alt="${img.title}">`}
+                    </div>
+                    <div class="gallery-overlay">
+                        <div class="gallery-title">${img.title}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                state.galleryImages.push({
+                    id: Date.now(),
+                    data: event.target.result,
+                    title: file.name.split('.')[0],
+                    type: 'image'
+                });
+                saveGallery();
+                renderGallery();
+                showToast('✅ Uploaded', 'Image added to gallery');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function openLightbox(index) {
+            state.currentImageIndex = index;
+            const img = state.galleryImages[index];
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImg = document.getElementById('lightboxImg');
+            
+            if (img.type === 'emoji') {
+                lightboxImg.style.display = 'none';
+                lightbox.querySelector('.lightbox-content').innerHTML = `<div style="font-size: 120px;">${img.emoji}</div>`;
+            } else {
+                lightboxImg.style.display = 'block';
+                lightboxImg.src = img.data;
+            }
+            
+            lightbox.classList.add('active');
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('active');
+        }
+
+        function deleteCurrentImage(e) {
+            e.stopPropagation();
+            if (!state.isAdmin) return;
+            
+            if (confirm('Delete this image?')) {
+                state.galleryImages.splice(state.currentImageIndex, 1);
+                saveGallery();
+                renderGallery();
+                closeLightbox();
+                showToast('🗑️ Deleted', 'Image removed');
+            }
+        }
+
+        function saveGallery() {
+            localStorage.setItem('gq_gallery', JSON.stringify(state.galleryImages));
+        }
+
+        // ==========================================
+        // SERVICES SYSTEM
+        // ==========================================
+        function initServices() {
+            renderServices();
+        }
+
+        function renderServices() {
+            const container = document.getElementById('servicesList');
+            container.innerHTML = state.services.map(service => `
+                <div class="service-card">
+                    <div class="service-image">${service.icon}</div>
+                    <div class="service-content">
+                        <div class="service-header">
+                            <div class="service-name">${service.name}</div>
+                            <div class="service-price">${service.price}</div>
+                        </div>
+                        <div class="service-desc">${service.desc}</div>
+                        <button class="service-btn" onclick="callPhone('512-446-6281')">📞 Call to Book</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderServiceEditor() {
+            const editor = document.getElementById('serviceEditorList');
+            editor.innerHTML = state.services.map((service, index) => `
+                <div class="form-group" style="border: 1px solid rgba(255,255,255,0.1); padding: var(--space-md); border-radius: var(--radius-md); margin-bottom: var(--space-md);">
+                    <input type="text" class="form-input" value="${service.name}" onchange="updateService(${index}, 'name', this.value)" placeholder="Service Name">
+                    <input type="text" class="form-input" style="margin-top: var(--space-sm);" value="${service.price}" onchange="updateService(${index}, 'price', this.value)" placeholder="Price">
+                    <textarea class="form-textarea" style="margin-top: var(--space-sm);" onchange="updateService(${index}, 'desc', this.value)" placeholder="Description">${service.desc}</textarea>
+                    <button class="save-btn" style="background: var(--danger); margin-top: var(--space-sm);" onclick="deleteService(${index})">Delete</button>
+                </div>
+            `).join('');
+        }
+
+        function updateService(index, field, value) {
+            state.services[index][field] = value;
+            localStorage.setItem('gq_services', JSON.stringify(state.services));
+            renderServices();
+        }
+
+        function deleteService(index) {
+            if (confirm('Delete this service?')) {
+                state.services.splice(index, 1);
+                localStorage.setItem('gq_services', JSON.stringify(state.services));
+                renderServices();
+                renderServiceEditor();
+            }
+        }
+
+        function addNewService() {
+            state.services.push({
+                id: Date.now(),
+                name: 'New Service',
+                price: '$0',
+                desc: 'Description here',
+                icon: '🔧'
+            });
+            localStorage.setItem('gq_services', JSON.stringify(state.services));
+            renderServices();
+            renderServiceEditor();
+            showToast('➕ Added', 'New service created');
+        }
+
+        // ==========================================
+        // BUSINESS INFO EDITOR
+        // ==========================================
+        function initBusinessInfo() {
+            document.getElementById('bizName').textContent = state.businessInfo.name;
+            document.getElementById('bizTagline').innerHTML = `"${state.businessInfo.tagline}"<br>Navy Veteran Owned • Thorndale, TX`;
+            document.getElementById('missionStatement').textContent = `"${state.businessInfo.mission}"`;
+            document.getElementById('phoneTony').textContent = state.businessInfo.phoneTony;
+            document.getElementById('phoneJonathan').textContent = state.businessInfo.phoneJonathan;
+            document.getElementById('bizAddress').innerHTML = state.businessInfo.address;
+            document.getElementById('bizHours').innerHTML = state.businessInfo.hours;
+            
+            // Fill editor
+            document.getElementById('editName').value = state.businessInfo.name;
+            document.getElementById('editTagline').value = state.businessInfo.tagline;
+            document.getElementById('editMission').value = state.businessInfo.mission;
+        }
+
+        function saveBusinessInfo() {
+            state.businessInfo.name = document.getElementById('editName').value;
+            state.businessInfo.tagline = document.getElementById('editTagline').value;
+            state.businessInfo.mission = document.getElementById('editMission').value;
+            
+            localStorage.setItem('gq_business', JSON.stringify(state.businessInfo));
+            initBusinessInfo();
+            showToast('💾 Saved', 'Business info updated');
+        }
+
+        // ==========================================
+        // AI CHAT SYSTEM (ADMIN ONLY)
+        // ==========================================
+        const personas = {
+            tony: { name: 'Tony Trevino', system: 'You are Tony Trevino, master gunsmith, Navy veteran, Christian. You own General Quarters Weaponry in Thorndale TX (490 Griffith Lane). Phone: 512-446-6281. Speak professionally with faith-based wisdom.' },
+            tactical: { name: 'Tactical Advisor', system: 'You are a tactical advisor for General Quarters Weaponry. Focus on safety, home defense, legal compliance. Emphasize training and responsibility.' },
+            biblical: { name: 'Biblical Counsel', system: 'You provide biblical guidance on self-defense. Reference Luke 22:36, Exodus 22:2, Proverbs 25:26, 1 Timothy 5:8. Speak with wisdom.' },
+            sales: { name: 'Jonathan Sterling', system: 'You are Jonathan Sterling, sales manager at GQ Firearms. Help with inventory, transfers ($25), and purchases. Phone: 714-917-9142.' }
+        };
+
+        function setPersona(el, persona) {
+            document.querySelectorAll('.persona-chip').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+            state.currentPersona = persona;
+        }
+
+        function handleChatKey(e) {
+            if (e.key === 'Enter') sendChatMessage();
+        }
+
+        async function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text) return;
+            
+            if (!state.apiKey) {
+                showToast('⚠️ API Key Required', 'Enter your OpenRouter API key in settings below');
+                return;
+            }
+            
+            addMessage('user', text, 'You');
+            input.value = '';
+            document.getElementById('typingIndicator').classList.remove('hidden');
+            
+            try {
+                const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${state.apiKey}`,
+                        'HTTP-Referer': window.location.href,
+                        'X-Title': 'General Quarters Weaponry'
+                    },
+                    body: JSON.stringify({
+                        model: document.getElementById('aiModel').value || CONFIG.DEFAULT_MODEL,
+                        messages: [
+                            { role: 'system', content: personas[state.currentPersona].system },
+                            { role: 'user', content: text }
+                        ],
+                        temperature: 0.7,
+                        max_tokens: 2048
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.choices && data.choices[0]) {
+                    addMessage('assistant', data.choices[0].message.content, personas[state.currentPersona].name);
+                } else {
+                    throw new Error('Invalid response');
+                }
+            } catch (err) {
+                addMessage('assistant', 'Sorry, I encountered an error. Please check your API key and try again.', 'System');
+                console.error(err);
+            } finally {
+                document.getElementById('typingIndicator').classList.add('hidden');
+            }
+        }
+
+        function addMessage(role, text, sender) {
+            const container = document.getElementById('chatMessages');
+            const div = document.createElement('div');
+            div.className = `message ${role}`;
+            div.innerHTML = `
+                <div class="message-bubble">${text}</div>
+                <div class="message-time">${sender} • ${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
+            `;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function saveApiKey() {
+            state.apiKey = document.getElementById('apiKey').value;
+            localStorage.setItem('gq_api_key', state.apiKey);
+            showToast('🔑 Saved', 'API key saved securely');
+        }
+
+        // ==========================================
+        // UTILITIES
+        // ==========================================
+        function callPhone(number) {
+            window.location.href = `tel:${number}`;
+            vibrate(20);
+        }
+
+        function showToast(title, message) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `
+                <div>
+                    <div class="toast-title">${title}</div>
+                    <div class="toast-message">${message}</div>
+                </div>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function vibrate(ms) {
+            if (navigator.vibrate) navigator.vibrate(ms);
+        }
+
+        // Double-tap prevention
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', (e) => {
+            const now = Date.now();
+            if (now - lastTouchEnd <= 300) e.preventDefault();
+            lastTouchEnd = now;
+        }, false);
+    </script>
+</body>
+</html>
